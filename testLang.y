@@ -14,7 +14,7 @@ int yylex(void);
 }
 
 %token CONFIG BASE_URL HEADER LET TEST GET POST PUT DELETE EXPECT STATUS BODY CONTAINS
-%token EQ LBRACE RBRACE SEMI
+%token '=' '{' '}' ';'
 %token <str> STRING IDENT
 %token <num> NUMBER
 
@@ -39,7 +39,7 @@ section
     ;
 
 config_block
-    : CONFIG LBRACE config_items RBRACE
+    : CONFIG '{' config_items '}'
     ;
 
 config_items
@@ -48,21 +48,21 @@ config_items
     ;
 
 config_item
-    : BASE_URL EQ STRING SEMI
+    : BASE_URL '=' STRING ';'
       { set_base_url($3); free($3); }
-    | HEADER STRING EQ STRING SEMI
+    | HEADER STRING '=' STRING ';'
       { add_default_header($2, $4); free($2); free($4); }
     ;
 
 var_decl
-    : LET IDENT EQ STRING SEMI
+    : LET IDENT '=' STRING ';'
       { define_var($2, $4); free($2); free($4); }
-    | LET IDENT EQ NUMBER SEMI
+    | LET IDENT '=' NUMBER ';'
       { define_var_num($2, $4); free($2); }
     ;
 
 test_block
-    : TEST IDENT LBRACE test_statements RBRACE
+    : TEST IDENT '{' test_statements '}'
       { begin_test($2); end_test(); free($2); }
     ;
 
@@ -72,27 +72,27 @@ test_statements
     ;
 
 test_statement
-    : request SEMI
-    | assertion SEMI
+    : r'='uest ';'
+    | assertion ';'
     ;
 
-request
+r'='uest
     : GET STRING
-      { emit_request("GET", $2); free($2); }
+      { emit_r'='uest("GET", $2); free($2); }
     | DELETE STRING
-      { emit_request("DELETE", $2); free($2); }
-    | POST STRING LBRACE req_body RBRACE
+      { emit_r'='uest("DELETE", $2); free($2); }
+    | POST STRING '{' r'='_body '}'
       { emit_postput("POST", $2, $4); free($2); free($4); }
-    | PUT STRING LBRACE req_body RBRACE
+    | PUT STRING '{' r'='_body '}'
       { emit_postput("PUT", $2, $4); free($2); free($4); }
     ;
 
-req_body
-    : BODY EQ STRING SEMI { $$ = $3; }
+r'='_body
+    : BODY '=' STRING ';' { $$ = $3; }
     ;
 
 assertion
-    : EXPECT STATUS EQ NUMBER
+    : EXPECT STATUS '=' NUMBER
       { emit_status_assert($4); }
     | EXPECT BODY CONTAINS STRING
       { emit_body_contains($4); free($4); }

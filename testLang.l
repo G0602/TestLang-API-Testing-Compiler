@@ -19,10 +19,10 @@
 "status"            { return STATUS; }
 "body"              { return BODY; }
 "contains"          { return CONTAINS; }
-"="                 { return EQ; }
-"{"                 { return LBRACE; }
-"}"                 { return RBRACE; }
-";"                 { return SEMI; }
+"="                 { return '='; }
+"{"                 { return '{'; }
+"}"                 { return '}'; }
+";"                 { return ';'; }
 "\""([^\"\\]|\\.)*"\"" {
     yylval.str = strdup(yytext);
     return STRING;

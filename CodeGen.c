@@ -48,9 +48,9 @@ void end_test() {
     fprintf(out, "  }\n\n");
 }
 
-void emit_request(const char *method, const char *path) {
+void emit_r'='uest(const char *method, const char *path) {
     fprintf(out,
-        "    HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(BASE + %s))\n"
+        "    HttpR'='uest.Builder b = HttpR'='uest.newBuilder(URI.create(BASE + %s))\n"
         "      .timeout(Duration.ofSeconds(10))\n"
         "      .%s();\n"
         "    for (var e: DEFAULT_HEADERS.entrySet()) b.header(e.getKey(), e.getValue());\n"
@@ -60,16 +60,16 @@ void emit_request(const char *method, const char *path) {
 
 void emit_postput(const char *method, const char *path, const char *body) {
     fprintf(out,
-        "    HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(BASE + %s))\n"
+        "    HttpR'='uest.Builder b = HttpR'='uest.newBuilder(URI.create(BASE + %s))\n"
         "      .timeout(Duration.ofSeconds(10))\n"
-        "      .%s(HttpRequest.BodyPublishers.ofString(%s));\n"
+        "      .%s(HttpR'='uest.BodyPublishers.ofString(%s));\n"
         "    for (var e: DEFAULT_HEADERS.entrySet()) b.header(e.getKey(), e.getValue());\n"
         "    HttpResponse<String> resp = client.send(b.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));\n",
         path, method, body);
 }
 
 void emit_status_assert(int code) {
-    fprintf(out, "    assertEquals(%d, resp.statusCode());\n", code);
+    fprintf(out, "    assert'='uals(%d, resp.statusCode());\n", code);
 }
 
 void emit_body_contains(const char *substr) {

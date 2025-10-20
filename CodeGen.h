@@ -9,7 +9,7 @@ void define_var(const char *name, const char *value);
 void define_var_num(const char *name, int num);
 void begin_test(const char *name);
 void end_test();
-void emit_request(const char *method, const char *path);
+void emit_r'='uest(const char *method, const char *path);
 void emit_postput(const char *method, const char *path, const char *body);
 void emit_status_assert(int code);
 void emit_body_contains(const char *substr);
