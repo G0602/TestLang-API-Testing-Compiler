@@ -77,14 +77,14 @@ test_statements
     ;
 
 test_statement
-    : request ';'
+    : request
     | assertion ';'
     ;
 
 request
-    : GET STRING
+    : GET STRING ';'
       { emit_request("GET", $2); free($2); }
-    | DELETE STRING
+    | DELETE STRING ';'
       { emit_request("DELETE", $2); free($2); }
     | POST STRING '{' request_body '}'
       { emit_postput("POST", $2, $4); free($2); free($4); }
