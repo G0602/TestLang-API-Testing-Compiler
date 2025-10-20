@@ -1,0 +1,105 @@
+%{
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "CodeGen.h"
+
+void yyerror(const char *s);
+int yylex(void);
+%}
+
+%union {
+    char *str;
+    int num;
+}
+
+%token CONFIG BASE_URL HEADER LET TEST GET POST PUT DELETE EXPECT STATUS BODY CONTAINS
+%token EQ LBRACE RBRACE SEMI
+%token <str> STRING IDENT
+%token <num> NUMBER
+
+%start program
+
+%%
+
+program
+    : sections
+      { end_java_file(); }
+    ;
+
+sections
+    : section
+    | sections section
+    ;
+
+section
+    : config_block
+    | var_decl
+    | test_block
+    ;
+
+config_block
+    : CONFIG LBRACE config_items RBRACE
+    ;
+
+config_items
+    : config_item
+    | config_items config_item
+    ;
+
+config_item
+    : BASE_URL EQ STRING SEMI
+      { set_base_url($3); free($3); }
+    | HEADER STRING EQ STRING SEMI
+      { add_default_header($2, $4); free($2); free($4); }
+    ;
+
+var_decl
+    : LET IDENT EQ STRING SEMI
+      { define_var($2, $4); free($2); free($4); }
+    | LET IDENT EQ NUMBER SEMI
+      { define_var_num($2, $4); free($2); }
+    ;
+
+test_block
+    : TEST IDENT LBRACE test_statements RBRACE
+      { begin_test($2); end_test(); free($2); }
+    ;
+
+test_statements
+    : test_statement
+    | test_statements test_statement
+    ;
+
+test_statement
+    : request SEMI
+    | assertion SEMI
+    ;
+
+request
+    : GET STRING
+      { emit_request("GET", $2); free($2); }
+    | DELETE STRING
+      { emit_request("DELETE", $2); free($2); }
+    | POST STRING LBRACE req_body RBRACE
+      { emit_postput("POST", $2, $4); free($2); free($4); }
+    | PUT STRING LBRACE req_body RBRACE
+      { emit_postput("PUT", $2, $4); free($2); free($4); }
+    ;
+
+req_body
+    : BODY EQ STRING SEMI { $$ = $3; }
+    ;
+
+assertion
+    : EXPECT STATUS EQ NUMBER
+      { emit_status_assert($4); }
+    | EXPECT BODY CONTAINS STRING
+      { emit_body_contains($4); free($4); }
+    ;
+
+%%
+
+void yyerror(const char *s) {
+    fprintf(stderr, "Parse error: %s\n", s);
+}
