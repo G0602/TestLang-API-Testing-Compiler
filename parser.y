@@ -33,14 +33,23 @@ program
     ;
 
 sections
-    : section
-    | sections section
+    : test_blocks
+    | opt_sections test_blocks
     ;
 
-section
+test_blocks
+    : test_block
+    | test_blocks test_block
+    ;
+
+opt_sections
+    : opt_section
+    | opt_sections opt_section
+    ;
+
+opt_section
     : config_block
     | var_decl
-    | test_block
     ;
 
 config_block
@@ -117,6 +126,9 @@ int main() {
     yylineno = 1;
     yyparse();
     fclose(yyin);
+
+    printf("Java test file generated successfully.\n");
+
     return 0;
 }
 
