@@ -14,7 +14,6 @@ int yylex(void);
 }
 
 %token CONFIG BASE_URL HEADER LET TEST GET POST PUT DELETE EXPECT STATUS BODY CONTAINS
-%token '=' '{' '}' ';'
 %token <str> STRING IDENT
 %token <num> NUMBER
 
@@ -72,22 +71,22 @@ test_statements
     ;
 
 test_statement
-    : r'='uest ';'
+    : request ';'
     | assertion ';'
     ;
 
-r'='uest
+request
     : GET STRING
-      { emit_r'='uest("GET", $2); free($2); }
+      { emit_request("GET", $2); free($2); }
     | DELETE STRING
-      { emit_r'='uest("DELETE", $2); free($2); }
-    | POST STRING '{' r'='_body '}'
+      { emit_request("DELETE", $2); free($2); }
+    | POST STRING '{' request_body '}'
       { emit_postput("POST", $2, $4); free($2); free($4); }
-    | PUT STRING '{' r'='_body '}'
+    | PUT STRING '{' request_body '}'
       { emit_postput("PUT", $2, $4); free($2); free($4); }
     ;
 
-r'='_body
+request_body
     : BODY '=' STRING ';' { $$ = $3; }
     ;
 
