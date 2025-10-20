@@ -43,13 +43,14 @@ test_blocks
     ;
 
 opt_sections
-    : opt_section
-    | opt_sections opt_section
+    : config_block var_decls
+    | config_block
+    | var_decls
     ;
 
-opt_section
-    : config_block
-    | var_decl
+var_decls
+    : var_decl
+    | var_decls var_decl
     ;
 
 config_block
@@ -121,7 +122,7 @@ int main() {
     yyin = fopen("JunitTests.test", "r");
     if (!yyin) {
         perror("Failed to open input file");
-        return EXIT_FAILURE;
+        exit(EXIT_FAILURE);
     }
     yylineno = 1;
     yyparse();
@@ -134,4 +135,6 @@ int main() {
 
 void yyerror(const char *s) {
     fprintf(stderr, "Syntax Error at line %d: %s near '%s'\n", yylineno, s, yytext);
+	fprintf(stderr, "Failed to create Java test file.\n");
+	exit(EXIT_FAILURE);
 }
