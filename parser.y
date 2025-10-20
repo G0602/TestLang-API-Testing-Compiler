@@ -67,8 +67,8 @@ var_decl
     ;
 
 test_block
-    : TEST IDENT '{' test_statements '}'
-      { begin_test($2); end_test(); free($2); }
+    : TEST IDENT '{' { begin_test($2); } test_statements '}' 
+      { end_test(); free($2); }
     ;
 
 test_statements
@@ -101,6 +101,8 @@ assertion
       { emit_status_assert($4); }
     | EXPECT BODY CONTAINS STRING
       { emit_body_contains($4); free($4); }
+    | EXPECT HEADER STRING CONTAINS STRING
+      { emit_header_contains($3, $5); free($3); free($5); }
     ;
 
 %%

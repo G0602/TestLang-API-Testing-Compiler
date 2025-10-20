@@ -70,9 +70,16 @@ void emit_postput(const char *method, const char *path, const char *body) {
 }
 
 void emit_status_assert(int code) {
-    fprintf(out, "      assertequals(%d, resp.statusCode());\n", code);
+    fprintf(out, "          assertEquals(%d, resp.statusCode());\n", code);
 }
 
 void emit_body_contains(const char *substr) {
     fprintf(out, "      assertTrue(resp.body().contains(%s));\n", substr);
+}
+
+void emit_header_contains(const char *name, const char *substr) {
+    fprintf(out,
+        "           String hv = resp.headers().firstValue(%s).orElse(\"\");\n"
+        "           assertTrue(hv.contains(%s));\n",
+        name, substr);
 }
