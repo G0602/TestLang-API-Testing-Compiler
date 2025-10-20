@@ -17,6 +17,8 @@ int yylex(void);
 %token <str> STRING IDENT
 %token <num> NUMBER
 
+%type  <str> request_body
+
 %start program
 
 %%

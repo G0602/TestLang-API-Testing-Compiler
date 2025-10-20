@@ -19,10 +19,7 @@
 "status"            { return STATUS; }
 "body"              { return BODY; }
 "contains"          { return CONTAINS; }
-"="                 { return '='; }
-"{"                 { return '{'; }
-"}"                 { return '}'; }
-";"                 { return ';'; }
+[={};]              { return yytext[0]; }
 "\""([^\"\\]|\\.)*"\"" {
     yylval.str = strdup(yytext);
     return STRING;
