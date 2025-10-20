@@ -1,0 +1,7 @@
+*.yy.*
+*.tab.*
+*.output
+*.java
+testlangpp
+
+.vscode/
