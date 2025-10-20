@@ -101,6 +101,15 @@ assertion
 
 %%
 
+int main() {
+    printf("Starting parser...\n");
+    start_java_file();
+    FILE *yyin = fopen("JunitTests.test", "r");
+    yyparse();
+    fclose(yyin);
+    return 0;
+}
+
 void yyerror(const char *s) {
     fprintf(stderr, "Parse error: %s\n", s);
 }
