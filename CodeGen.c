@@ -11,16 +11,17 @@ void start_java_file() {
         "import java.net.http.*; import java.net.*; import java.time.Duration;\n"
         "import java.nio.charset.StandardCharsets; import java.util.*;\n\n"
         "public class GeneratedTests {\n"
-        "  static String BASE = \"\";\n"
-        "  static Map<String,String> DEFAULT_HEADERS = new HashMap<>();\n"
-        "  static HttpClient client;\n\n"
-        "  @BeforeAll static void setup() {\n"
-        "    client = HttpClient.newHttpClient();\n"
-        "  }\n\n");
+        "   static String BASE = \"\";\n"
+        "   static Map<String,String> DEFAULT_HEADERS = new HashMap<>();\n"
+        "   static HttpClient client;\n\n"
+        "   @BeforeAll static void setup() {\n"
+        "       client = HttpClient.newHttpClient();\n"
+        "   }\n\n"
+    );
 }
 
 void end_java_file() {
-    fprintf(out, "}\n");
+    fprintf(out, "}");
     fclose(out);
 }
 
