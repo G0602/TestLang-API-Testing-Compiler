@@ -4,6 +4,8 @@
 #include <string.h>
 #include "CodeGen.h"
 
+extern FILE *yyin;
+
 void yyerror(const char *s);
 int yylex(void);
 %}
@@ -102,9 +104,12 @@ assertion
 %%
 
 int main() {
-    printf("Starting parser...\n");
     start_java_file();
-    FILE *yyin = fopen("JunitTests.test", "r");
+    yyin = fopen("JunitTests.test", "r");
+    if (!yyin) {
+        perror("Failed to open input file");
+        return EXIT_FAILURE;
+    }
     yyparse();
     fclose(yyin);
     return 0;
