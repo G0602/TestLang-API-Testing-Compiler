@@ -5,6 +5,8 @@
 #include "CodeGen.h"
 
 extern FILE *yyin;
+extern int yylineno;
+extern char *yytext;
 
 void yyerror(const char *s);
 int yylex(void);
@@ -110,11 +112,12 @@ int main() {
         perror("Failed to open input file");
         return EXIT_FAILURE;
     }
+    yylineno = 1;
     yyparse();
     fclose(yyin);
     return 0;
 }
 
 void yyerror(const char *s) {
-    fprintf(stderr, "Parse error: %s\n", s);
+    fprintf(stderr, "Syntax Error at line %d: %s near '%s'\n", yylineno, s, yytext);
 }
