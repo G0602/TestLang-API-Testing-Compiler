@@ -87,3 +87,9 @@ void emit_header_contains(const char *name, const char *substr) {
         "        assertTrue(hv.contains(%s));\n",
         name, substr);
 }
+
+void emit_header_equals(const char *key, const char *value) {
+    fprintf(out,
+        "    assertEquals(%s, resp.headers().firstValue(%s).orElse(\"\"));\n",
+        value, key);
+}

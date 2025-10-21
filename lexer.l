@@ -36,5 +36,5 @@
 }
 "//".*              { /* skip comment */ }
 [ \t\r\n]+          { /* skip whitespace */ }
-.                   { printf("Unknown char: %s\n", yytext); }
+.                   { printf("Unknown char: %s at line %d\n", yytext, yylineno); fprintf(stderr, "Failed to create Java test file.\n"); exit(EXIT_FAILURE); }
 %%

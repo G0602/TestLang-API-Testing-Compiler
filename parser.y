@@ -113,6 +113,8 @@ assertion
       { emit_body_contains($4); free($4); }
     | EXPECT HEADER STRING CONTAINS STRING
       { emit_header_contains($3, $5); free($3); free($5); }
+    | EXPECT HEADER STRING '=' STRING
+      { emit_header_equals($3, $5); free($3); free($5); }
     ;
 
 %%
