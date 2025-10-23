@@ -1,6 +1,13 @@
 #ifndef CODEGEN_H
 #define CODEGEN_H
 
+#define MAX_VARS 100
+
+typedef struct {
+    char *name;
+    char *value;
+} VarEntry;
+
 void start_java_file();
 void end_java_file();
 void set_base_url(const char *url);
@@ -15,5 +22,6 @@ void emit_status_assert(int code);
 void emit_body_contains(const char *substr);
 void emit_header_contains(const char *name, const char *substr);
 void emit_header_equals(const char *key, const char *value);
+char* substitute_vars(const char *input);
 
 #endif

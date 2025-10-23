@@ -21,3 +21,13 @@ test GetUser {
   expect status = 200;
   expect body contains "\"id\": 42";
 }
+
+test UpdateUser {
+  PUT "/api/users/$id" {
+    body = "{ \"role\": \"ADMIN\" }";
+  }
+  expect status = 200;
+  expect header "Content-Type" contains "json";
+  expect body contains "\"updated\": true";
+  expect body contains "\"role\": \"ADMIN\"";
+}
