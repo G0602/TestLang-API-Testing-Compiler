@@ -199,6 +199,12 @@ void emit_status_assert(int code) {
     fprintf(out,"        assertEquals(%d, resp.statusCode());\n", code);
 }
 
+void emit_status_range_assert(int min, int max) {
+    fprintf(out, "        assertTrue(resp.statusCode() >= %d && resp.statusCode() <= %d, "
+                 "\"Expected status code between %d and %d, but was \" + resp.statusCode());\n",
+                 min, max, min, max);
+}
+
 void emit_body_contains(const char *substr) {
     fprintf(out,"        assertTrue(resp.body().contains(%s));\n", substr);
 }

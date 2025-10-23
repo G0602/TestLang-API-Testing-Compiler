@@ -21,6 +21,8 @@
 "status"            { return STATUS; }
 "body"              { return BODY; }
 "contains"          { return CONTAINS; }
+"in"                { return IN; }
+".."                { return RANGE; }
 [={};]              { return yytext[0]; }
 "\""([^\"\\]|\\.)*"\"" {
     yylval.str = strdup(yytext);

@@ -17,7 +17,7 @@ int yylex(void);
     int num;
 }
 
-%token CONFIG BASE_URL HEADER LET TEST GET POST PUT DELETE EXPECT STATUS BODY CONTAINS
+%token CONFIG BASE_URL HEADER LET TEST GET POST PUT DELETE EXPECT STATUS BODY CONTAINS IN RANGE
 %token <str> STRING IDENT
 %token <num> NUMBER
 
@@ -127,6 +127,8 @@ assertion
       { emit_header_contains($3, $5); free($3); free($5); }
     | EXPECT HEADER STRING '=' STRING
       { emit_header_equals($3, $5); free($3); free($5); }
+    | EXPECT STATUS IN NUMBER RANGE NUMBER
+      { emit_status_range_assert($4, $6); }
     ;
 
 %%

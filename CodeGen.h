@@ -21,6 +21,7 @@ void add_request_header(const char *k, const char *v);
 void set_request_body(const char *body);
 void end_request();
 void emit_status_assert(int code);
+void emit_status_range_assert(int min, int max);
 void emit_body_contains(const char *substr);
 void emit_header_contains(const char *name, const char *substr);
 void emit_header_equals(const char *key, const char *value);
