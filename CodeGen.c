@@ -33,7 +33,8 @@ void start_java_file() {
     fprintf(out,
         "import org.junit.jupiter.api.*;\n"
         "import static org.junit.jupiter.api.Assertions.*;\n"
-        "import java.net.http.*; import java.net.*;\n"
+        "import java.net.http.*;\n"
+        "import java.net.*;\n"
         "import java.time.Duration;\n"
         "import java.nio.charset.StandardCharsets;\n"
         "import java.util.*;\n\n"

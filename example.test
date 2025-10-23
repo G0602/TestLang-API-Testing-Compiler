@@ -1,0 +1,56 @@
+// This is an example test file for TestLang++ that demonstrates all required features.
+
+// 1. Global configuration for the test suite.
+// Defines a base URL for all relative paths and default headers.
+config {
+  base_url = "http://localhost:8080";
+  header "Content-Type" = "application/json";
+}
+
+// 2. Global variables for use in tests.
+// Supports both string and integer types.
+let user = "admin";
+let userId = 42;
+let appName = "TestLangDemo";
+
+// 3. A test block for user login.
+// This demonstrates a POST request with a body and multiple assertions.
+test LoginUser {
+  // Send a POST request to the login endpoint.
+  POST "/api/login" {
+    body = "{ \"username\": \"$user\", \"password\": \"1234\" }";
+  }
+
+  // Assert the response expectations.
+  expect status = 200;
+  expect header "Content-Type" contains "json";
+  expect body contains "\"token\":";
+}
+
+// 4. A test block to retrieve user data.
+// This demonstrates a GET request with variable substitution in the URL.
+test GetUserById {
+  // Send a GET request using the 'userId' variable.
+  GET "/api/users/$userId";
+
+  // Assert the response expectations.
+  expect status = 200;
+  expect body contains "\"id\": 42";
+  expect body contains "\"username\": \"admin\"";
+}
+
+// 5. A test block to update user data.
+// This demonstrates a PUT request with request-specific headers and a body.
+test UpdateUserRole {
+  // Send a PUT request to update the user's role.
+  PUT "/api/users/$userId" {
+    header "X-App" = "$appName";
+    body = "{ \"role\": \"ADMIN\" }";
+  }
+
+  // Assert the response expectations.
+  expect status = 200;
+  expect header "X-App" = "TestLangDemo";
+  expect body contains "\"updated\": true";
+  expect body contains "\"role\": \"ADMIN\"";
+}

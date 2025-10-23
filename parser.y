@@ -21,7 +21,6 @@ int yylex(void);
 %token <str> STRING IDENT
 %token <num> NUMBER
 
-
 %start program
 
 %%
@@ -134,7 +133,7 @@ assertion
 
 int main() {
     start_java_file();
-    yyin = fopen("JunitTests.test", "r");
+    yyin = fopen("example.test", "r");
     if (!yyin) {
         perror("Failed to open input file");
         exit(EXIT_FAILURE);
