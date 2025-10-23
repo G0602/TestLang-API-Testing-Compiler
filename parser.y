@@ -21,7 +21,6 @@ int yylex(void);
 %token <str> STRING IDENT
 %token <num> NUMBER
 
-%type  <str> request_body
 
 %start program
 
@@ -93,17 +92,31 @@ test_statement
 
 request
     : GET STRING ';'
-      { emit_request("GET", $2); free($2); }
+      { begin_request("GET", $2); end_request(); free($2); }
+    | GET STRING '{' { begin_request("GET", $2); } request_items '}'
+      { end_request(); free($2); }
     | DELETE STRING ';'
-      { emit_request("DELETE", $2); free($2); }
-    | POST STRING '{' request_body '}'
-      { emit_postput("POST", $2, $4); free($2); free($4); }
-    | PUT STRING '{' request_body '}'
-      { emit_postput("PUT", $2, $4); free($2); free($4); }
+      { begin_request("DELETE", $2); end_request(); free($2); }
+    | DELETE STRING '{' { begin_request("DELETE", $2); } request_items '}'
+      { end_request(); free($2); }
+    | POST STRING ';'
+      { begin_request("POST", $2); end_request(); free($2); }
+    | POST STRING '{' { begin_request("POST", $2); } request_items '}'
+      { end_request(); free($2); }
+    | PUT STRING ';'
+      { begin_request("PUT", $2); end_request(); free($2); }
+    | PUT STRING '{' { begin_request("PUT", $2); } request_items '}'
+      { end_request(); free($2); }
     ;
 
-request_body
-    : BODY '=' STRING ';' { $$ = $3; }
+request_items
+    : request_item
+    | request_items request_item
+    ;
+
+request_item
+    : BODY '=' STRING ';' { set_request_body($3); free($3); }
+    | HEADER STRING '=' STRING ';' { add_request_header($2, $4); free($2); free($4); }
     ;
 
 assertion

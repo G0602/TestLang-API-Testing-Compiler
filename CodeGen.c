@@ -6,6 +6,27 @@
 static FILE *out;
 static VarEntry vars[MAX_VARS];
 static int var_count = 0;
+static int base_set = 0;
+
+#define MAX_REQ_HEADERS 128
+static char *req_method = NULL;
+static char *req_path = NULL;
+static char *req_body = NULL;
+static char *req_header_keys[MAX_REQ_HEADERS];
+static char *req_header_vals[MAX_REQ_HEADERS];
+static int req_header_count = 0;
+
+static void reset_request_state() {
+    if (req_method) { free(req_method); req_method = NULL; }
+    if (req_path) { free(req_path); req_path = NULL; }
+    if (req_body) { free(req_body); req_body = NULL; }
+    for (int i = 0; i < req_header_count; i++) {
+        free(req_header_keys[i]);
+        free(req_header_vals[i]);
+        req_header_keys[i] = req_header_vals[i] = NULL;
+    }
+    req_header_count = 0;
+}
 
 void start_java_file() {
     out = fopen("GeneratedTests.java", "w");
@@ -34,6 +55,7 @@ void end_java_file() {
 
 void set_base_url(const char *url) {
     fprintf(out,"   static { BASE = %s; }\n", url);
+    base_set = 1;
 }
 
 void add_default_header(const char *k, const char *v) {
@@ -77,30 +99,99 @@ void end_test() {
     fprintf(out,"    }\n");
 }
 
-void emit_request(const char *method, const char *path) {
-    char *subst_path = substitute_vars(path);
-    fprintf(out,
-        "        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(BASE + %s))\n"
-        "            .timeout(Duration.ofSeconds(10))\n"
-        "            .%s();\n"
-        "        for (var e: DEFAULT_HEADERS.entrySet()) b.header(e.getKey(), e.getValue());\n"
-        "        HttpResponse<String> resp = client.send(b.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));\n",
-        subst_path, method);
-    free(subst_path);
+void begin_request(const char *method, const char *path) {
+    reset_request_state();
+    req_method = strdup(method);
+    req_path = strdup(path);
 }
 
-void emit_postput(const char *method, const char *path, const char *body) {
-    char *subst_path = substitute_vars(path);
-    char *subst_body = substitute_vars(body);
-    fprintf(out,
-        "        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(BASE + %s))\n"
-        "            .timeout(Duration.ofSeconds(10))\n"
-        "            .%s(HttpRequest.BodyPublishers.ofString(%s));\n"
-        "        for (var e: DEFAULT_HEADERS.entrySet()) b.header(e.getKey(), e.getValue());\n"
-        "        HttpResponse<String> resp = client.send(b.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));\n",
-        subst_path, method, subst_body);
+void add_request_header(const char *k, const char *v) {
+    if (req_header_count < MAX_REQ_HEADERS) {
+        req_header_keys[req_header_count] = strdup(k);
+        req_header_vals[req_header_count] = strdup(v);
+        req_header_count++;
+    }
+}
+
+void set_request_body(const char *body) {
+    if (req_body) { free(req_body); }
+    req_body = strdup(body);
+}
+
+static int starts_with(const char *s, const char *pfx) {
+    return strncmp(s, pfx, strlen(pfx)) == 0;
+}
+
+static char* strip_quotes(const char *s) {
+    size_t len = strlen(s);
+    if (len >= 2 && s[0] == '"' && s[len-1] == '"') {
+        char *u = (char*)malloc(len - 1);
+        strncpy(u, s + 1, len - 2);
+        u[len - 2] = '\0';
+        return u;
+    }
+    return strdup(s);
+}
+
+void end_request() {
+    char *subst_path = substitute_vars(req_path);
+    char *path_unq = strip_quotes(subst_path);
+
+    int is_abs = starts_with(path_unq, "http://") || starts_with(path_unq, "https://");
+
+    const char *uri_fmt_abs = "        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(%s))\n";
+    const char *uri_fmt_base = "        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(BASE + %s))\n";
+
+    if (is_abs) {
+        fprintf(out, uri_fmt_abs, subst_path);
+    } else if (path_unq[0] == '/') {
+        fprintf(out, uri_fmt_base, subst_path);
+    } else {
+        fprintf(out, uri_fmt_abs, subst_path);
+    }
+
+    fprintf(out, "            .timeout(Duration.ofSeconds(10))\n");
+
+    int has_body = (req_body != NULL);
+    if (has_body) {
+        char *subst_body = substitute_vars(req_body);
+        if (strcmp(req_method, "POST") == 0) {
+            fprintf(out, "            .POST(HttpRequest.BodyPublishers.ofString(%s));\n", subst_body);
+        } else if (strcmp(req_method, "PUT") == 0) {
+            fprintf(out, "            .PUT(HttpRequest.BodyPublishers.ofString(%s));\n", subst_body);
+        } else if (strcmp(req_method, "GET") == 0) {
+            fprintf(out, "            .GET();\n");
+        } else if (strcmp(req_method, "DELETE") == 0) {
+            fprintf(out, "            .DELETE();\n");
+        } else {
+            fprintf(out, "            .method(\"%s\", HttpRequest.BodyPublishers.ofString(%s));\n", req_method, subst_body);
+        }
+        free(subst_body);
+    } else {
+        if (strcmp(req_method, "GET") == 0) {
+            fprintf(out, "            .GET();\n");
+        } else if (strcmp(req_method, "DELETE") == 0) {
+            fprintf(out, "            .DELETE();\n");
+        } else if (strcmp(req_method, "POST") == 0 || strcmp(req_method, "PUT") == 0) {
+            fprintf(out, "            .method(\"%s\", HttpRequest.BodyPublishers.noBody());\n", req_method);
+        } else {
+            fprintf(out, "            .method(\"%s\", HttpRequest.BodyPublishers.noBody());\n", req_method);
+        }
+    }
+
+    fprintf(out, "        for (var e: DEFAULT_HEADERS.entrySet()) b.header(e.getKey(), e.getValue());\n");
+
+    for (int i = 0; i < req_header_count; i++) {
+        char *kv = substitute_vars(req_header_vals[i]);
+        fprintf(out, "        b.setHeader(%s, %s);\n", req_header_keys[i], kv);
+        free(kv);
+    }
+
+    fprintf(out, "        HttpResponse<String> resp = client.send(b.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));\n");
+
     free(subst_path);
-    free(subst_body);
+    free(path_unq);
+    reset_request_state();
 }
 
 void emit_status_assert(int code) {
@@ -120,11 +211,10 @@ void emit_header_contains(const char *name, const char *substr) {
 
 void emit_header_equals(const char *key, const char *value) {
     fprintf(out,
-        "    assertEquals(%s, resp.headers().firstValue(%s).orElse(\"\"));\n",
+    "        assertEquals(%s, resp.headers().firstValue(%s).orElse(\"\"));\n",
         value, key);
 }
 
-// Substitute $varname with actual values
 char* substitute_vars(const char *input) {
     size_t len = strlen(input);
     char *unquoted = NULL;
