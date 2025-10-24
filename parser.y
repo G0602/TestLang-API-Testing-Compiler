@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "CodeGen.h"
+#include "SubFunctions.h"
 
 extern FILE *yyin;
 extern int yylineno;

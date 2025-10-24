@@ -1,5 +1,5 @@
-#ifndef CODEGEN_H
-#define CODEGEN_H
+#ifndef SUBFUNCTIONS_H
+#define SUBFUNCTIONS_H
 
 #define MAX_VARS 100
 
