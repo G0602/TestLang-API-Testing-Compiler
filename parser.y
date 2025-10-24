@@ -133,19 +133,27 @@ assertion
 
 %%
 
-int main() {
-    start_java_file();
-    yyin = fopen("example.test", "r");
+int main(int argc, char **argv) {
+	start_java_file();
+
+	const char *inputPath = "example.test";
+	if (argc > 1 && argv[1] && strlen(argv[1]) > 0) {
+		inputPath = argv[1];
+	}
+  
+    yyin = fopen(inputPath, "r");
     if (!yyin) {
-        perror("Failed to open input file");
-        exit(EXIT_FAILURE);
+    	perror("Failed to open input file");
+    	fprintf(stderr, "Input path: %s\n", inputPath);
+    	fprintf(stderr, "Failed to create Java test file.\n");
+    	exit(EXIT_FAILURE);
     }
     yylineno = 1;
     yyparse();
     fclose(yyin);
-
+  
     printf("Java test file generated successfully.\n");
-
+  
     return 0;
 }
 
