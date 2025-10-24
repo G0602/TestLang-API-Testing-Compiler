@@ -206,20 +206,26 @@ void emit_status_range_assert(int min, int max) {
 }
 
 void emit_body_contains(const char *substr) {
-    fprintf(out,"        assertTrue(resp.body().contains(%s));\n", substr);
+    char *s = substitute_vars(substr);
+    fprintf(out,"        assertTrue(resp.body().contains(%s));\n", s);
+    free(s);
 }
 
 void emit_header_contains(const char *name, const char *substr) {
+    char *sv = substitute_vars(substr);
     fprintf(out,
         "        String hv = resp.headers().firstValue(%s).orElse(\"\");\n"
         "        assertTrue(hv.contains(%s));\n",
-        name, substr);
+        name, sv);
+    free(sv);
 }
 
 void emit_header_equals(const char *key, const char *value) {
+    char *sv = substitute_vars(value);
     fprintf(out,
     "        assertEquals(%s, resp.headers().firstValue(%s).orElse(\"\"));\n",
-        value, key);
+        sv, key);
+    free(sv);
 }
 
 char* substitute_vars(const char *input) {
