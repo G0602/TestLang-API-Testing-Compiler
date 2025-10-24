@@ -64,6 +64,14 @@ void add_default_header(const char *k, const char *v) {
 }
 
 void define_var(const char *name, const char *value) {
+    // Enforce unique variable names per spec
+    for (int i = 0; i < var_count; i++) {
+        if (strcmp(vars[i].name, name) == 0) {
+            fprintf(stderr, "Duplicate variable '%s' declared.\n", name);
+            fprintf(stderr, "Failed to create Java test file.\n");
+            exit(EXIT_FAILURE);
+        }
+    }
     fprintf(out,"   static String %s = %s;\n", name, value);
     if (var_count < MAX_VARS) {
         vars[var_count].name = strdup(name);
@@ -80,6 +88,14 @@ void define_var(const char *name, const char *value) {
 }
 
 void define_var_num(const char *name, int num) {
+    // Enforce unique variable names per spec
+    for (int i = 0; i < var_count; i++) {
+        if (strcmp(vars[i].name, name) == 0) {
+            fprintf(stderr, "Duplicate variable '%s' declared.\n", name);
+            fprintf(stderr, "Failed to create Java test file.\n");
+            exit(EXIT_FAILURE);
+        }
+    }
     fprintf(out,"   static int %s = %d;\n", name, num);
     if (var_count < MAX_VARS) {
         vars[var_count].name = strdup(name);
@@ -139,6 +155,16 @@ void end_request() {
     char *path_unq = strip_quotes(subst_path);
 
     int is_abs = starts_with(path_unq, "http://") || starts_with(path_unq, "https://");
+
+    // Enforce: if base_url not set and path starts with '/', paths must be absolute URLs per spec
+    if (!is_abs && path_unq[0] == '/' && !base_set) {
+        fprintf(stderr, "Path '%s' starts with '/' but base_url is not set. Provide absolute URL or define base_url in config.\n", path_unq);
+        fprintf(stderr, "Failed to create Java test file.\n");
+        free(subst_path);
+        free(path_unq);
+        reset_request_state();
+        exit(EXIT_FAILURE);
+    }
 
     const char *uri_fmt_abs = "        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(%s))\n";
     const char *uri_fmt_base = "        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(BASE + %s))\n";
