@@ -2,6 +2,6 @@
 *.tab.*
 *.output
 *.java
-testlang
+testlangpp
 
 .vscode/
