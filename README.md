@@ -1,7 +1,7 @@
 # TestLang++ – Backend API Testing DSL
 ## SE2062 Programming Principles Assignment
 
-> **Author:** [Your Name] | **Registration Number:** [Your Registration Number]  
+> **Author:** M.Gowrishan | **Registration Number:** IT23613836
 > **Submission Date:** October 25, 2025
 
 ---
@@ -125,8 +125,7 @@ Assignment/
 ├── SubFunctions.c                   # Code generation implementation
 ├── example.test                     # Sample DSL test file (3 tests)
 ├── GeneratedTests.java              # Generated JUnit 5 output
-├── README.md                        # This file
-└── ERROR_DETECTION_TESTS.md         # Error validation documentation
+└── README.md                        # This file
 ```
 
 ### Key Files Description

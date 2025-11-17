@@ -35,7 +35,7 @@ static char* mstr_finalize_as_quoted() {
             case '\n': out[j++] = '\\'; out[j++] = 'n';   break;
             case '\r': out[j++] = '\\'; out[j++] = 'r';   break;
             case '\t': out[j++] = '\\'; out[j++] = 't';   break;
-            default:    out[j++] = c;                        break;
+            default:   out[j++] = c;                      break;
         }
     }
     out[j++] = '"';
