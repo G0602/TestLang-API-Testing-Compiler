@@ -416,37 +416,6 @@ public class GeneratedTests {
 
 ---
 
-## ✅ Submission Checklist
-
-Before submission, ensure your folder contains:
-
-- [ ] **Source Files**
-  - [ ] `lexer.l` (Flex lexer specification)
-  - [ ] `parser.y` (Bison parser grammar)
-  - [ ] `SubFunctions.h` (Code generation header)
-  - [ ] `SubFunctions.c` (Code generation implementation)
-
-- [ ] **Test Files**
-  - [ ] `example.test` (≥2 tests covering GET & POST minimum)
-  - [ ] `GeneratedTests.java` (generated output from `example.test`)
-
-- [ ] **Documentation**
-  - [ ] `README.md` (this file)
-  - [ ] `ERROR_DETECTION_TESTS.md` (optional: error validation proof)
-
-- [ ] **Demo Video** (≤3 minutes)
-  - [ ] Show DSL file content
-  - [ ] Run parser: `./testlang example.test`
-  - [ ] Compile generated tests
-  - [ ] Run JUnit tests showing pass/fail
-  - [ ] Demonstrate one invalid input with error message
-
-- [ ] **Folder Structure**
-  - [ ] Rename folder to: `[YourRegNo]_[YourName]`
-  - [ ] Example: `IT20123456_JohnDoe`
-
----
-
 ## ⚠️ Known Issues & Limitations
 
 ### Out of Scope (As Per Assignment)
@@ -469,15 +438,6 @@ Before submission, ensure your folder contains:
 
 ---
 
-## 📞 Support & Questions
-
-For questions or issues related to this submission:
-- **Email:** [your.email@example.com]
-- **Student ID:** [YourRegNo]
-- **Module:** SE2062 - Programming Principles
-
----
-
 ## 📄 License & Academic Integrity
 
 This project was developed as part of the SE2062 Programming Principles module at SLIIT.
@@ -489,4 +449,4 @@ This project was developed as part of the SE2062 Programming Principles module a
 
 ---
 
-**End of README** | *Last Updated: October 26, 2025*
+**End of README**

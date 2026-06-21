@@ -5,3 +5,7 @@
 testlangpp
 
 .vscode/
+
+*.rar
+*.mp4
+*_link.txt
